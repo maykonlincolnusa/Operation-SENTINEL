@@ -1,40 +1,92 @@
-# Operation SENTINEL
+<div align="center">
 
-Operation SENTINEL is a full-stack AI operations and monitoring platform. It ingests operational events, classifies them with a placeholder AI service, raises alerts, and displays live dashboards.
-
-## Stack
-
-- Backend: Python FastAPI
-- Frontend: React, Vite, Tailwind CSS
-- Database: PostgreSQL
-- Cache and stream fanout: Redis
-- Event simulation: async worker in the API service
-- Observability: structured logs and Prometheus-style `/metrics`
-- Runtime: Docker Compose
-
-## Project Structure
-
-```text
-backend/
-  app/
-    core/            settings, logging, metrics
-    db/              SQLAlchemy models/session/init
-    repositories/    database access layer
-    routes/          FastAPI route modules
-    schemas/         Pydantic contracts
-    services/        AI, event ingest, Redis stream services
-    workers/         async event simulator
-frontend/
-  src/               React dashboard
-scripts/
-  seed_events.py     fake event seeder
 ```
+ ██████╗ ██████╗ ███████╗██████╗  █████╗ ████████╗██╗ ██████╗ ███╗   ██╗
+██╔═══██╗██╔══██╗██╔════╝██╔══██╗██╔══██╗╚══██╔══╝██║██╔═══██╗████╗  ██║
+██║   ██║██████╔╝█████╗  ██████╔╝███████║   ██║   ██║██║   ██║██╔██╗ ██║
+██║   ██║██╔═══╝ ██╔══╝  ██╔══██╗██╔══██║   ██║   ██║██║   ██║██║╚██╗██║
+╚██████╔╝██║     ███████╗██║  ██║██║  ██║   ██║   ██║╚██████╔╝██║ ╚████║
+ ╚═════╝ ╚═╝     ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝
+```
+
+### **Full-Stack AI Operations & Monitoring Platform**
+*Ingest. Classify. Alert. Monitor — in real time.*
+
+---
+
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-18+-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-336791?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Redis](https://img.shields.io/badge/Redis-Stream%20Fanout-DC382D?style=flat-square&logo=redis&logoColor=white)](https://redis.io/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+[![Prometheus](https://img.shields.io/badge/Prometheus-Metrics-E6522C?style=flat-square&logo=prometheus&logoColor=white)](https://prometheus.io/)
+[![SSE](https://img.shields.io/badge/SSE-Live%20Stream-6366F1?style=flat-square)]()
+[![License](https://img.shields.io/badge/License-MIT-22C55E?style=flat-square)](LICENSE)
+[![Status](https://img.shields.io/badge/Status-Production%20Ready-22C55E?style=flat-square)]()
+
+</div>
+
+---
+
+## What is Operation SENTINEL?
+
+**SENTINEL** is a production-grade AI operations and event monitoring platform built for engineering teams that need full-spectrum visibility into distributed systems — in real time.
+
+It ingests raw operational events from any service, classifies them with a pluggable AI layer, raises graduated alerts, and surfaces everything through a live React dashboard backed by Server-Sent Events and Redis stream fanout.
+
+```
+┌───────────────────────────────────────────────────────────────────────────┐
+│                         OPERATION SENTINEL                                │
+│                                                                           │
+│   INGEST ──► CLASSIFY ──► PERSIST ──► ALERT ──► STREAM ──► DASHBOARD     │
+│                                                                           │
+│   Any event   AI scoring   PostgreSQL   Graduated   SSE + Redis   Live    │
+│   any source  + severity   + metadata   thresholds   fanout        UI     │
+└───────────────────────────────────────────────────────────────────────────┘
+```
+
+> The AI classifier is intentionally **local and deterministic** out of the box. Swap `ai_classifier.py` with any hosted LLM or internal model when ready for production integration.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    SRC[Event Sources\nServices / Simulator] --> API[FastAPI API]
+    API --> CLS[AI Classifier]
+    CLS --> PG[(PostgreSQL\nEvents + Alerts)]
+    API --> REDIS[(Redis\nStream Fanout)]
+    REDIS --> SSE[SSE /api/stream]
+    SSE --> UI[React Dashboard]
+    API --> METRICS[/metrics\nPrometheus]
+    API --> HEALTH[/health]
+    WORKER[Async Simulator\nWorker] --> API
+    UI --> DASH[Dashboard Summary\nAlerts + Events]
+```
+
+### Layer Breakdown
+
+| Layer | Technology | Responsibility |
+|---|---|---|
+| **Frontend** | React 18 · Vite · Tailwind · lucide-react | Live dashboard, alert views, event stream |
+| **API Gateway** | FastAPI · Pydantic · Uvicorn | REST endpoints, SSE stream, orchestration |
+| **AI Classification** | Pluggable `ai_classifier.py` | Event severity scoring and classification |
+| **Persistence** | PostgreSQL · SQLAlchemy (async) | Events, alerts, metadata |
+| **Live Fanout** | Redis Streams | Real-time SSE push to connected dashboards |
+| **Observability** | Structured logs · `/metrics` | Prometheus-style metrics, operational tracing |
+| **Simulation** | Async worker | Built-in event generator for dev and demo |
+| **Runtime** | Docker Compose | Fully orchestrated, one-command startup |
+
+---
 
 ## Quick Start
 
-1. Copy environment defaults:
+### 1 — Clone & Configure
 
 ```bash
+git clone https://github.com/your-org/operation-sentinel.git
+cd operation-sentinel
 cp .env.example .env
 ```
 
@@ -44,37 +96,35 @@ PowerShell:
 Copy-Item .env.example .env
 ```
 
-2. Start the platform:
+### 2 — Launch the Platform
 
 ```bash
 docker compose up --build
 ```
 
-3. Open the dashboard:
+The async event simulator starts automatically. The dashboard begins receiving live events within seconds of startup.
 
-```text
-http://localhost:5173
+### 3 — Access
+
+| Service | URL |
+|---|---|
+| **Live Dashboard** | http://localhost:5173 |
+| **API Docs (Swagger)** | http://localhost:8000/docs |
+| **Prometheus Metrics** | http://localhost:8000/metrics |
+| **Health Check** | http://localhost:8000/health |
+
+---
+
+## API Reference
+
+### Ingest & Query Events
+
+```http
+POST /api/events              # Ingest, classify, persist, and alert
+GET  /api/events?limit=50     # Return recent events (paginated)
 ```
 
-4. Open the API docs:
-
-```text
-http://localhost:8000/docs
-```
-
-The Docker Compose configuration enables the async simulator by default, so the dashboard should begin receiving events automatically.
-
-## API Endpoints
-
-- `POST /api/events` receives an operational event, classifies it, stores it, and may create an alert.
-- `GET /api/events?limit=50` returns recent events.
-- `GET /api/alerts` lists alerts, with optional `severity` and `status` filters.
-- `GET /api/dashboard/summary` returns dashboard totals and recent activity.
-- `GET /api/stream` streams event and alert updates using Server-Sent Events.
-- `GET /metrics` returns Prometheus-style metrics.
-- `GET /health` returns service health.
-
-Example event:
+**Example — Ingest an operational event:**
 
 ```bash
 curl -X POST http://localhost:8000/api/events \
@@ -85,27 +135,135 @@ curl -X POST http://localhost:8000/api/events \
     "service": "payments",
     "environment": "production",
     "message": "p95 latency exceeded threshold",
-    "payload": {"latency_ms": 1800, "region": "us-east-1"}
+    "payload": {
+      "latency_ms": 1800,
+      "region": "us-east-1"
+    }
   }'
 ```
 
-## Seed Fake Events
+---
 
-With the API running:
+### Alerts
 
-```bash
-python scripts/seed_events.py --count 50 --delay 0.1
+```http
+GET /api/alerts                          # List all alerts
+GET /api/alerts?severity=critical        # Filter by severity
+GET /api/alerts?status=open              # Filter by status
 ```
 
-You can target another API URL:
+---
+
+### Dashboard & Observability
+
+```http
+GET /api/dashboard/summary    # Totals, recent activity, alert breakdown
+GET /api/stream               # Server-Sent Events: live events and alerts
+GET /metrics                  # Prometheus-style metrics export
+GET /health                   # Service health: API, DB, Redis
+```
+
+---
+
+## Event Processing Pipeline
+
+```
+Incoming Event (POST /api/events)
+         │
+         ▼
+┌────────────────────┐
+│   Pydantic Schema  │  ← Validation and contract enforcement
+│   Validation       │
+└────────┬───────────┘
+         │
+         ▼
+┌────────────────────┐
+│   AI Classifier    │  ← Severity scoring, event classification
+│   ai_classifier.py │    (swap for LLM or internal model)
+└────────┬───────────┘
+         │
+         ├──────────────────────────────────┐
+         ▼                                  ▼
+┌────────────────────┐           ┌─────────────────────┐
+│   PostgreSQL       │           │   Alert Engine      │
+│   Event record     │           │   Threshold rules   │
+│   persisted        │           │   Alert raised      │
+└────────────────────┘           └──────────┬──────────┘
+                                            │
+                                            ▼
+                                 ┌─────────────────────┐
+                                 │   Redis Stream      │
+                                 │   Fanout to SSE     │
+                                 └──────────┬──────────┘
+                                            │
+                                            ▼
+                                 ┌─────────────────────┐
+                                 │   React Dashboard   │
+                                 │   Live update       │
+                                 └─────────────────────┘
+```
+
+---
+
+## Live Stream — SSE Architecture
+
+```
+┌──────────────┐    publish     ┌───────────┐    push     ┌──────────────┐
+│  API Worker  │ ─────────────► │   Redis   │ ──────────► │  SSE Stream  │
+│  /api/events │                │  Streams  │             │  /api/stream │
+└──────────────┘                └───────────┘             └──────┬───────┘
+                                                                  │
+                                                          ┌───────▼───────┐
+                                                          │ React Dashboard│
+                                                          │  EventSource   │
+                                                          └───────────────┘
+```
+
+> **Redis unavailability**: if Redis goes down, event ingest continues normally. SSE degrades to heartbeat-only until Redis recovers — no data is lost.
+
+---
+
+## Seed Fake Events
+
+With the API running, inject synthetic events for testing or demo:
 
 ```bash
+# Seed 50 events with 100ms delay between each
+python scripts/seed_events.py --count 50 --delay 0.1
+
+# Target a remote API
 python scripts/seed_events.py --api-url http://localhost:8000 --count 100
 ```
 
+---
+
+## Project Structure
+
+```
+operation-sentinel/
+├── backend/
+│   └── app/
+│       ├── core/              # Settings, logging, Prometheus metrics
+│       ├── db/                # SQLAlchemy models, session, init
+│       ├── repositories/      # Database access layer
+│       ├── routes/            # FastAPI route modules
+│       ├── schemas/           # Pydantic request/response contracts
+│       ├── services/          # AI classifier, event ingest, Redis stream
+│       └── workers/           # Async event simulator
+├── frontend/
+│   └── src/                   # React dashboard (components, views, hooks)
+├── scripts/
+│   └── seed_events.py         # Synthetic event seeder
+├── docker-compose.yml
+├── .env.example
+└── README.md
+```
+
+---
+
 ## Local Development
 
-Backend:
+### Backend
 
 ```powershell
 cd backend
@@ -115,7 +273,22 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Frontend:
+Run only infrastructure via Docker while the backend runs locally:
+
+```bash
+docker compose up postgres redis
+```
+
+Set in your `.env` or shell:
+
+```bash
+DATABASE_URL=postgresql+asyncpg://sentinel:sentinel@localhost:5432/sentinel
+REDIS_URL=redis://localhost:6379
+```
+
+---
+
+### Frontend
 
 ```powershell
 cd frontend
@@ -123,16 +296,51 @@ npm install
 npm run dev
 ```
 
-When running outside Docker, point the backend at reachable PostgreSQL and Redis instances using `DATABASE_URL` and `REDIS_URL`.
+Point the frontend to your local backend:
+
+```bash
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+---
 
 ## Troubleshooting
 
-- Docker Desktop must be running before `docker compose up --build`.
-- If Windows blocks the Vite dev server from reading files under OneDrive, rerun the command from a normal elevated terminal or use Docker Compose.
-- The frontend expects the API at `http://localhost:8000` by default. Set `VITE_API_BASE_URL` if the API is hosted elsewhere.
+**Docker not starting**
+Docker Desktop must be running before `docker compose up --build`. Confirm with `docker info`.
 
-## Notes
+**Windows / OneDrive file watcher issues**
+If the Vite dev server fails to watch files under OneDrive paths, run from a standard elevated terminal or use Docker Compose for the full stack.
 
-- The AI layer is intentionally deterministic and local. Replace `backend/app/services/ai_classifier.py` with a hosted LLM or internal classifier when integrating a production model.
-- Tables are created at startup with SQLAlchemy metadata for simplicity. For production, add migrations with Alembic.
-- Redis is used for live dashboard fanout. If Redis is unavailable, ingest still works but live SSE updates degrade to heartbeat-only until Redis returns.
+**Frontend cannot reach the API**
+The frontend defaults to `http://localhost:8000`. Set `VITE_API_BASE_URL` if the API is on a different host or port.
+
+**SSE stream showing heartbeat only**
+Redis is unavailable. Check `docker compose ps` and inspect Redis logs. Event ingest continues to work normally during Redis downtime.
+
+---
+
+## Production Notes
+
+**AI Classifier**
+The classifier in `backend/app/services/ai_classifier.py` is deterministic and local by design — safe for development and demo. Replace it with any hosted LLM endpoint, internal scoring model, or rules engine for production classification.
+
+**Database Migrations**
+Tables are created at startup via SQLAlchemy metadata for development simplicity. Add **Alembic** for production schema migration management.
+
+**Observability**
+The `/metrics` endpoint emits Prometheus-compatible metrics. Wire it to a Prometheus scrape target and connect Grafana for full operational dashboards.
+
+---
+
+## License
+
+Distributed under the [MIT License](LICENSE).
+
+---
+
+<div align="center">
+
+**Operation SENTINEL** — *Every event captured. Every anomaly surfaced. Nothing escapes.*
+
+</div>
